@@ -1,0 +1,37 @@
+# Instellingen van de VD-issuetracker. Drempels en mappings horen hier, niet in de code.
+
+[sources]
+# ENG-PRO Data feedback-werkmap (FIT en service), via OneDrive gesynchroniseerd uit de Quality-bibliotheek.
+# "~" is je gebruikersmap. STRIKT ALLEEN-LEZEN: de pipeline maakt een bytekopie in data/feedback.xlsm en leest die;
+# het origineel wordt nooit in Excel geopend of beschreven.
+# Te wijzigen onder Instellingen op de pagina (opgeslagen in data/settings.json) of in config/local.toml.
+feedback = "~/Hencon B.V/G3. Quality - General/Hencon ENG-PRO Data feedback-Hencon-4006.xlsm"
+
+[service]
+# Welke service-tickets worden een engineering-issue (besluit B11). Overige tickets
+# worden als referentie meegenomen (relevant = false).
+eigenaar_prefix = ["Engineering"]
+statussen = ["Engineering"]
+hoofdgroepen = ["Software", "Safety"]
+
+[deadline]
+# Dagen zonder update waarna een open issue als 'oud' wordt gemarkeerd.
+oud_na_dagen = 60
+
+# Bron-hoofdgroep -> trackercategorie (mechanisch, elektrisch, software, safety, cyber/CRA, compliance)
+[categorie]
+"Electronics" = "elektrisch"
+"Electrical" = "elektrisch"
+"Mechanical" = "mechanisch"
+"Hydraulics" = "mechanisch"
+"Hydraulic" = "mechanisch"
+"Powerpack" = "mechanisch"
+"Airconditioning" = "mechanisch"
+"Machine paint" = "mechanisch"
+"Software" = "software"
+"Safety" = "safety"
+"Documentation" = "compliance"
+"Sound test" = "compliance"
+"Function" = "mechanisch"
+"Logistic" = "overig"
+"Other" = "overig"
