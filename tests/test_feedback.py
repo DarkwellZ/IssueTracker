@@ -63,3 +63,22 @@ def test_build_writes_single_html(sample, tmp_path):
     assert "window.TRACKER_DATA" in html and "/*APP*/" not in html
     saved = json.loads((tmp_path / "data" / "data.json").read_text(encoding="utf-8"))
     assert saved["importbatches"][0]["sha256"] == data["importbatches"][0]["sha256"]
+
+
+def test_parse_closes_workbook(sample, cfg, monkeypatch):
+    """Een open handle op de kopie blokkeert op Windows de volgende verversing."""
+    real, opened = feedback.openpyxl.load_workbook, []
+
+    def spy(*a, **k):
+        wb = real(*a, **k)
+        opened.append(wb)
+        return wb
+    monkeypatch.setattr(feedback.openpyxl, "load_workbook", spy)
+    feedback.parse(sample, cfg)
+    assert opened and all(wb._archive.fp is None for wb in opened)
+
+
+def test_refresh_twice_replaces_copy(sample, tmp_path):
+    build.run(config.load_config(saved=False), sample, tmp_path)
+    build.run(config.load_config(saved=False), sample, tmp_path)
+    assert (tmp_path / "data" / "feedback.xlsx").exists()
