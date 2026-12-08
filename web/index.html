@@ -12,6 +12,7 @@ h1{font-size:18px;margin:0}.meta{color:var(--quiet);font-size:12px}
 .kpis{display:flex;gap:12px;padding:16px 24px;flex-wrap:wrap}.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:120px}
 .kpi b{display:block;font-size:22px}.kpi span{color:var(--quiet);font-size:12px}
 .filters{display:flex;gap:8px;padding:0 24px 12px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:5px 12px;border:1px solid var(--acc);color:var(--acc);background:var(--card);border-radius:6px;cursor:pointer;margin-left:auto}
 select,input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
 label.chk{display:flex;gap:4px;align-items:center;color:var(--quiet)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 24px 24px}
@@ -29,7 +30,7 @@ aside dl{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;margin:0}asid
 </style>
 </head>
 <body>
-<header><h1>VD-issuetracker · FIT en service</h1><span class="meta" id="meta"></span></header>
+<header><h1>VD-issuetracker · FIT en service</h1><span class="meta" id="meta"></span><button id="refresh" hidden>Data verversen</button></header>
 <section class="kpis" id="kpis"></section>
 <section class="filters">
  <input id="q" type="search" placeholder="Zoek in nummer of omschrijving" size="28">

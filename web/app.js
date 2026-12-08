@@ -69,5 +69,18 @@
     const tr = e.target.closest('tr.row');
     if (tr) { selected = tr.dataset.key; detail(D.issues.find(i => i.key === selected)); render(); }
   });
+  // Verversen kan alleen via serve.ps1 (http); als los bestand blijft de knop verborgen.
+  const btn = $('#refresh');
+  if (location.protocol.startsWith('http')) {
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true; btn.textContent = 'Bezig met verversen…';
+      try {
+        const r = await fetch('/api/refresh', {method: 'POST'}), j = await r.json();
+        if (!j.ok) throw new Error(j.fout);
+        location.reload();
+      } catch (e) { alert('Verversen mislukt: ' + e.message); btn.disabled = false; btn.textContent = 'Data verversen'; }
+    });
+  }
   render();
 })();
