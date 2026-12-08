@@ -112,7 +112,16 @@ def categorie(groep, mapping):
 
 
 def parse(path: Path, cfg: dict) -> dict:
+    """Leest de kopie en sluit de werkmap altijd weer. openpyxl houdt in read-only-modus het bestand open tot close();
+    op Windows blokkeert die open handle anders de volgende verversing (WinError 5 bij het vervangen van de kopie)."""
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True, keep_vba=False)
+    try:
+        return _parse(wb, cfg)
+    finally:
+        wb.close()
+
+
+def _parse(wb, cfg: dict) -> dict:
     catmap = cfg.get("categorie", {})
     scfg = cfg.get("service", {})
     meldingen: list[str] = []
