@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VD-issuetracker · FIT en service</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1d1d1b;--quiet:#6b6b66;--line:#e2e1dc;--acc:#1f5fa8;--warn:#b3541e;--ok:#2f7d4a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:24px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:18px;margin:0}.meta{color:var(--quiet);font-size:12px}
+.kpis{display:flex;gap:12px;padding:16px 24px;flex-wrap:wrap}.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:120px}
+.kpi b{display:block;font-size:22px}.kpi span{color:var(--quiet);font-size:12px}
+.filters{display:flex;gap:8px;padding:0 24px 12px;flex-wrap:wrap;align-items:center}
+select,input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+label.chk{display:flex;gap:4px;align-items:center;color:var(--quiet)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 24px 24px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child,td:last-child{white-space:nowrap}
+th{font-size:12px;color:var(--quiet);font-weight:600;cursor:pointer;user-select:none;background:#fafaf8}
+tr.row{cursor:pointer}tr.row:hover{background:#f1f5fb}tr.sel{background:#e6eefa}
+.badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);color:var(--quiet);white-space:nowrap}
+.b-open{border-color:var(--warn);color:var(--warn)}.b-vd{border-color:var(--acc);color:var(--acc)}.b-major{background:#fbebeb;border-color:#e3b4b4;color:#8a2b2b}
+aside{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}
+aside dl{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;margin:0}aside dt{color:var(--quiet)}aside dd{margin:0;white-space:pre-wrap}
+.empty{color:var(--quiet);padding:20px}details{padding:0 24px 12px;color:var(--quiet)}
+@media (max-width:900px){main{grid-template-columns:1fr}aside{position:static}}
+</style>
+</head>
+<body>
+<header><h1>VD-issuetracker · FIT en service</h1><span class="meta" id="meta"></span></header>
+<section class="kpis" id="kpis"></section>
+<section class="filters">
+ <input id="q" type="search" placeholder="Zoek in nummer of omschrijving" size="28">
+ <select id="f-bron"><option value="">Alle bronnen</option><option>FIT</option><option>Service</option></select>
+ <select id="f-status"><option value="open">Open</option><option value="">Open en gesloten</option><option value="dicht">Gesloten</option></select>
+ <select id="f-project"><option value="">Alle projecten</option></select>
+ <select id="f-type"><option value="">Alle machinetypes</option></select>
+ <select id="f-cat"><option value="">Alle categorieën</option></select>
+ <label class="chk"><input type="checkbox" id="f-rel" checked> alleen engineering-relevant</label>
+ <label class="chk"><input type="checkbox" id="f-vd"> alleen VD-kandidaten</label>
+</section>
+<details id="meld"><summary></summary><ul></ul></details>
+<main><div id="list"></div><aside id="detail"><div class="empty">Kies een issue voor details.</div></aside></main>
+<script>/*DATA*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

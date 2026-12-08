@@ -1,0 +1,36 @@
+# Instellingen van de VD-issuetracker. Drempels en mappings horen hier, niet in de code.
+
+[bronnen]
+# Netwerklocatie van de ENG-PRO Data feedback-app. De pipeline kopieert dit bestand
+# eerst naar werkmap en leest alleen de kopie (origineel wordt nooit geopend).
+feedback_xlsm = "sample/feedback_sample.xlsx"
+werkmap = "work"
+
+[service]
+# Welke service-tickets worden een engineering-issue (besluit B11). Overige tickets
+# worden als referentie meegenomen (relevant = false).
+eigenaar_prefix = ["Engineering"]
+statussen = ["Engineering"]
+hoofdgroepen = ["Software", "Safety"]
+
+[deadline]
+# Dagen zonder update waarna een open issue als 'oud' wordt gemarkeerd.
+oud_na_dagen = 60
+
+# Bron-hoofdgroep -> trackercategorie (mechanisch, elektrisch, software, safety, cyber/CRA, compliance)
+[categorie]
+"Electronics" = "elektrisch"
+"Electrical" = "elektrisch"
+"Mechanical" = "mechanisch"
+"Hydraulics" = "mechanisch"
+"Hydraulic" = "mechanisch"
+"Powerpack" = "mechanisch"
+"Airconditioning" = "mechanisch"
+"Machine paint" = "mechanisch"
+"Software" = "software"
+"Safety" = "safety"
+"Documentation" = "compliance"
+"Sound test" = "compliance"
+"Function" = "mechanisch"
+"Logistic" = "overig"
+"Other" = "overig"
