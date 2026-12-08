@@ -1,6 +1,6 @@
 # Domeinregels VD-issuetracker (stap 1: FIT en service)
 
-- Bron is de ENG-PRO Data feedback-werkmap (.xlsm). De pipeline kopieert het bestand naar `work/` en leest alleen de kopie.
+- Bron is de ENG-PRO Data feedback-werkmap (.xlsm), pad in `[sources] feedback` (of Instellingen / `config/local.toml`). De pipeline maakt een bytekopie in `data/feedback.xlsm` (gedeeld openen, faalt als de bron tijdens het kopiëren verandert) en leest alleen die kopie.
 - Sleutel van een issue = bron + bronnummer (`FIT:F260031-6`, `Service:T240008-1`). Dubbele bronnummers krijgen een volgnummer (`#2`) en een importmelding.
 - Waarden worden opgeschoond: spaties weg, `None`, `N/A` en `00-00-0000` worden leeg.
 - Categorie = mapping van hoofdgroep in `config/tracker.toml`.

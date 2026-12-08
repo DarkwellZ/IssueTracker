@@ -1,33 +1,35 @@
-"""Bouw: parsers -> data/data.json -> dist/index.html (één bestand, werkt zonder server).
+"""Bouw: bron kopiëren -> parsers -> data/data.json -> dist/index.html (één bestand, werkt ook zonder server).
 
-Gebruik:  python -m pipeline.build [--config config/tracker.toml] [--bron pad/naar.xlsm]
+    python -m pipeline.build                 # bron uit config (tracker.toml, local.toml, Instellingen)
+    python -m pipeline.build --bron pad.xlsx # eenmalig een ander bestand
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 import json
-import tomllib
 from pathlib import Path
 
 from . import feedback
+from .config import ROOT, load_config
 
-ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+COPY = DATA / "feedback.xlsm"
 
 
-def run(config: Path, bron: Path | None = None, out_dir: Path | None = None) -> dict:
-    cfg = tomllib.loads(config.read_text(encoding="utf-8"))
-    src = Path(bron or cfg["bronnen"]["feedback_xlsm"])
-    if not src.is_absolute():
-        src = ROOT / src
-    work = ROOT / cfg["bronnen"].get("werkmap", "work")
-    copy = feedback.copy_source(src, work)
+def run(cfg: dict | None = None, bron: str | Path | None = None, out_dir: Path | None = None) -> dict:
+    cfg = cfg or load_config()
+    out_dir = out_dir or ROOT
+    src = bron or cfg.get("sources", {}).get("feedback")
+    if not src:
+        raise ValueError("Geen bronbestand ingesteld: [sources] feedback in config, of onder Instellingen")
+    copy = feedback.copy_source(src, out_dir / "data" / ("feedback" + Path(str(src)).suffix))
     parsed = feedback.parse(copy, cfg)
     data = {
         "gebouwd_op": dt.datetime.now().isoformat(timespec="seconds"),
         "importbatches": [{
             "bron": "ENG-PRO Data feedback",
-            "bestand": src.name,
+            "bestand": Path(str(src)).name,
             "sha256": feedback.sha256(copy),
             "aantal_fit": sum(1 for i in parsed["issues"] if i["bron"] == "FIT"),
             "aantal_service": sum(1 for i in parsed["issues"] if i["bron"] == "Service"),
@@ -38,7 +40,6 @@ def run(config: Path, bron: Path | None = None, out_dir: Path | None = None) -> 
         "machines": parsed["machines"],
         "issues": parsed["issues"],
     }
-    out_dir = out_dir or ROOT
     (out_dir / "data").mkdir(parents=True, exist_ok=True)
     (out_dir / "data" / "data.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     build_site(data, out_dir / "dist" / "index.html")
@@ -54,11 +55,18 @@ def build_site(data: dict, target: Path) -> None:
     target.write_text(html, encoding="utf-8")
 
 
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--config", type=Path, default=ROOT / "config" / "tracker.toml")
-    ap.add_argument("--bron", type=Path)
-    a = ap.parse_args()
-    d = run(a.config, a.bron)
+def summary(d: dict) -> str:
     b = d["importbatches"][0]
-    print(f"FIT {b['aantal_fit']}, service {b['aantal_service']}, machines {b['aantal_machines']}, meldingen {len(b['meldingen'])}")
+    return f"FIT {b['aantal_fit']}, service {b['aantal_service']}, machines {b['aantal_machines']}, meldingen {len(b['meldingen'])}"
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", type=Path, help="ander configbestand (zonder local.toml)")
+    ap.add_argument("--bron", help="eenmalig een ander bronbestand")
+    a = ap.parse_args(argv)
+    print(summary(run(load_config(a.config), a.bron)))
+
+
+if __name__ == "__main__":
+    main()

@@ -69,17 +69,31 @@
     const tr = e.target.closest('tr.row');
     if (tr) { selected = tr.dataset.key; detail(D.issues.find(i => i.key === selected)); render(); }
   });
-  // Verversen kan alleen via serve.ps1 (http); als los bestand blijft de knop verborgen.
-  const btn = $('#refresh');
-  if (location.protocol.startsWith('http')) {
-    btn.hidden = false;
-    btn.addEventListener('click', async () => {
-      btn.disabled = true; btn.textContent = 'Bezig met verversen…';
-      try {
-        const r = await fetch('/api/refresh', {method: 'POST'}), j = await r.json();
-        if (!j.ok) throw new Error(j.fout);
-        location.reload();
-      } catch (e) { alert('Verversen mislukt: ' + e.message); btn.disabled = false; btn.textContent = 'Data verversen'; }
+  // Verversen en Instellingen werken alleen via serve.ps1 (http); als los bestand blijven de knoppen verborgen.
+  const post = (u, b) => fetch(u, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)})
+    .then(r => r.json());
+  async function refresh(btn) {
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Bezig met verversen…';
+    try { const j = await post('api/refresh', {}); if (!j.ok) throw new Error(j.fout); location.reload(); }
+    catch (e) { alert('Verversen mislukt: ' + e.message); btn.disabled = false; btn.textContent = label; }
+  }
+  if (location.protocol.startsWith('http') && window.SAVED) {
+    const btn = $('#refresh'), sb = $('#settings-btn'), panel = $('#settings');
+    btn.hidden = sb.hidden = false;
+    btn.addEventListener('click', () => refresh(btn));
+    let paths = {};
+    try { paths = JSON.parse(window.SAVED.settings['vdi-paths'] || '{}') || {}; } catch (e) {}
+    $('#set-pad').value = paths.feedback || window.SAVED.bron || '';
+    sb.addEventListener('click', () => { panel.hidden = !panel.hidden; });
+    $('#set-save').addEventListener('click', async () => {
+      const v = $('#set-pad').value.trim();
+      await post('api/settings', {'vdi-paths': v ? JSON.stringify({feedback: v}) : null});
+      refresh($('#set-save'));
+    });
+    $('#set-reset').addEventListener('click', async () => {
+      await post('api/settings', {'vdi-paths': null});
+      refresh($('#set-reset'));
     });
   }
   render();

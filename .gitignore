@@ -1,7 +1,9 @@
-work/
+sample/*.xlsx
 data/
 dist/
+work/
 *.xlsm
 __pycache__/
 .pytest_cache/
-sample/*.xlsx
+.venv/
+config/local.toml

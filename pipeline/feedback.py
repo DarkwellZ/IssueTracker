@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import os
 import re
 import shutil
 from collections import Counter
@@ -36,11 +37,39 @@ def iso(v):
     return None
 
 
-def copy_source(src: Path, workdir: Path) -> Path:
-    """Kopieer het bronbestand naar de werkmap; lees nooit het origineel."""
-    workdir.mkdir(parents=True, exist_ok=True)
-    dst = workdir / f"feedback_copy{src.suffix}"
-    shutil.copy2(src, dst)
+def _open_shared(path: Path):
+    """Alleen lezen, terwijl anderen (OneDrive, Excel) het bestand mogen blijven lezen, schrijven of synchroniseren.
+    Python's open() staat op Windows geen FILE_SHARE_DELETE toe en faalt dan op een gedeelde werkmap."""
+    if os.name != "nt":
+        return open(path, "rb")
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateFileW.restype = wintypes.HANDLE
+    k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    GENERIC_READ, SHARE_ALL, OPEN_EXISTING = 0x80000000, 0x1 | 0x2 | 0x4, 3
+    h = k32.CreateFileW(str(path), GENERIC_READ, SHARE_ALL, None, OPEN_EXISTING, 0x80, None)
+    if h in (None, wintypes.HANDLE(-1).value):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return os.fdopen(msvcrt.open_osfhandle(h, os.O_RDONLY | os.O_BINARY), "rb")
+
+
+def copy_source(src: str | Path, dst: str | Path) -> Path:
+    """Bytekopie van de alleen-lezen bron; faalt als de bron ontbreekt of tijdens het kopiëren veranderde."""
+    src, dst = Path(os.path.expanduser(str(src))), Path(dst)
+    if not src.exists():
+        raise FileNotFoundError(f"Bronbestand niet gevonden: {src} (synchroniseert OneDrive de Quality-bibliotheek? Pad goed onder Instellingen?)")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    before = (src.stat().st_size, src.stat().st_mtime_ns)
+    tmp = dst.with_name(dst.stem + ".download" + dst.suffix)
+    with _open_shared(src) as fi, open(tmp, "wb") as fo:
+        shutil.copyfileobj(fi, fo)
+    after = (src.stat().st_size, src.stat().st_mtime_ns)
+    if before != after:
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError("Bronbestand veranderde tijdens het kopiëren; probeer opnieuw")
+    tmp.replace(dst)
     return dst
 
 

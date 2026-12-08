@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from pipeline import build, feedback  # noqa: E402
+from pipeline import build, config, feedback  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -58,7 +58,7 @@ def test_service_relevance(sample, cfg):
 
 
 def test_build_writes_single_html(sample, tmp_path):
-    data = build.run(ROOT / "config" / "tracker.toml", sample, tmp_path)
+    data = build.run(config.load_config(saved=False), sample, tmp_path)
     html = (tmp_path / "dist" / "index.html").read_text(encoding="utf-8")
     assert "window.TRACKER_DATA" in html and "/*APP*/" not in html
     saved = json.loads((tmp_path / "data" / "data.json").read_text(encoding="utf-8"))
