@@ -1,0 +1,6 @@
+work/
+data/
+dist/
+*.xlsm
+__pycache__/
+.pytest_cache/
